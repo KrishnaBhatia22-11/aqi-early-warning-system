@@ -113,6 +113,14 @@ _MAX_STATION_DISTANCE_KM = 200
 # the same way when it arrived as an AQI.
 _JUNK_SENTINELS = {999.0}
 
+# A stuck sensor repeats one number. The feed gives each pollutant's lowest and
+# highest value over the last 24 hours, so stuck shows up as lowest == highest.
+# Particulates always move within a day. Clean-air gas values can round to one
+# whole number honestly (ammonia at 5, for example), so for gases a flat value
+# only counts as stuck from this sub-index up. In a sample of the live feed
+# (24 Dec 2026, 249 readings) the only two flat values were gases, at 0 and 5.
+_STUCK_GAS_MIN = 20
+
 
 # ──────────────────────────────────────────────────────────────────────────────
 # THE UNIT GATE — avg_value is a SUB-INDEX, not a concentration
@@ -378,6 +386,15 @@ def _clean_value(pollutant, raw):
     return value
 
 
+def _is_stuck(pollutant, rec):
+    """True if this sensor reported one single value for the whole last 24 hours."""
+    low  = _clean_value(pollutant, rec.get("min_value"))
+    high = _clean_value(pollutant, rec.get("max_value"))
+    if low is None or high is None or low != high:
+        return False
+    return pollutant in ("PM2.5", "PM10") or high >= _STUCK_GAS_MIN
+
+
 def _coord(raw):
     """Parse a latitude/longitude string, or None. 0/0 is the null island."""
     try:
@@ -472,10 +489,13 @@ def _group_stations(records):
             "lat":          _coord(rec.get("latitude")),
             "lon":          _coord(rec.get("longitude")),
             "sub_indices":  {},
+            "stuck":        [],
             "updated":      None,
         })
 
-        if value is not None:
+        if value is not None and _is_stuck(pollutant, rec):
+            entry["stuck"].append(pollutant)
+        elif value is not None:
             entry["sub_indices"][pollutant] = value
         if ts is not None and (entry["updated"] is None or ts > entry["updated"]):
             entry["updated"] = ts
@@ -539,9 +559,10 @@ def _build_city(app_city, station_entries):
         result = _station_result(entry)
         if result is None:
             have = sorted(entry["sub_indices"])
+            stuck = f"; stuck on one value for 24 hours: {', '.join(entry['stuck'])}" if entry["stuck"] else ""
             excluded.append({
                 "name":   entry["name"],
-                "reason": f"insufficient pollutants for CPCB AQI (have: {', '.join(have) or 'none'})",
+                "reason": f"insufficient pollutants for CPCB AQI (have: {', '.join(have) or 'none'}{stuck})",
             })
             continue
 
@@ -550,23 +571,12 @@ def _build_city(app_city, station_entries):
     if not stations:
         return None
 
-    # Drop stations far from the city's median, exactly as the old client did —
-    # one stuck sensor should not drag a whole city's headline number.
-    if len(stations) >= 3:
-        ordered = sorted(s["aqi"] for s in stations)
-        mid     = len(ordered) // 2
-        median  = ordered[mid] if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2
-        kept, dropped = [], []
-        for s in stations:
-            (kept if abs(s["aqi"] - median) <= 100 else dropped).append(s)
-        if kept:   # never let the filter empty a city out entirely
-            for s in dropped:
-                excluded.append({
-                    "name":   s["name"],
-                    "reason": f"outlier — AQI {s['aqi']} vs city median {median:.0f}",
-                })
-            stations = kept
-
+    # The city value is the plain average of all its valid stations, as in CPCB's
+    # daily bulletin: "In case of a city with multiple monitoring locations,
+    # average value is used to indicate air quality." (AQI Bulletin, 14 Nov 2024:
+    # https://cpcb.nic.in//upload/Downloads/AQI_Bulletin_20241114.pdf)
+    # A station is never dropped for being cleaner or dirtier than the others.
+    # Until 24 December 2026 stations more than 100 from the median were dropped.
     n        = len(stations)
     city_aqi = round(sum(s["aqi"] for s in stations) / n)
 
