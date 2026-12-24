@@ -127,7 +127,7 @@ class NoDefaultsTests(unittest.TestCase):
         with mock.patch.object(snap, "resolve_city_aqi", mock.AsyncMock(return_value=resolved)):
             body = client(forecast.router).post("/api/v1/forecast", json={"city": "Lucknow"}).json()
         self.assertEqual(body["base_aqi_source"], "stored_snapshot")
-        self.assertEqual(body["base_as_of"], STORED_AT.isoformat())
+        self.assertEqual(body["base_as_of"], "2026-10-09T19:30:00+05:30")  # STORED_AT in India time
         self.assertEqual(body["base_aqi"], 200)
 
     def test_compare_without_any_reading_is_503(self):

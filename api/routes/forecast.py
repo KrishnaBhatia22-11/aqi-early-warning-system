@@ -1,7 +1,8 @@
 import hashlib
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Request
@@ -13,6 +14,10 @@ router = APIRouter()
 
 _cache: dict = {}
 CACHE_TTL = 3600  # seconds
+
+# The hourly, weekday and seasonal profiles describe Indian local time, but the server
+# clock is UTC on Render, so the timezone is always explicit.
+IST = ZoneInfo("Asia/Kolkata")
 
 # ── Diurnal profile: 24-hour multiplier for Indian metro cities
 # Peaks: 07-09 (morning rush) and 17-19 (evening rush)
@@ -77,6 +82,19 @@ def _recommendation(peak: float, trend: str) -> str:
     return "Clean air forecast for the next 24 hours. Enjoy outdoor activities freely."
 
 
+def _to_ist(iso: Optional[str]) -> Optional[str]:
+    """Same instant in India time. No offset means UTC; unparseable text is returned as is."""
+    if not iso:
+        return iso
+    try:
+        ts = datetime.fromisoformat(iso)
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=timezone.utc)
+        return ts.astimezone(IST).isoformat()
+    except (ValueError, OverflowError):
+        return iso
+
+
 class ForecastRequest(BaseModel):
     city: str
     base_aqi: Optional[float] = None
@@ -90,7 +108,7 @@ class ForecastRequest(BaseModel):
 async def forecast_aqi(req: ForecastRequest, request: Request):
     city_input = req.city.strip()
     norm_city = CITY_NORM.get(city_input.lower(), city_input)
-    now = datetime.now()
+    now = datetime.now(IST)
     now_ts = now.timestamp()
 
     # Cache key: city + current hour + base_aqi rounded to nearest 10
@@ -183,7 +201,7 @@ async def forecast_aqi(req: ForecastRequest, request: Request):
         "recommendation":    _recommendation(peak["aqi"], trend),
         "base_aqi_source":   base_aqi_source,
         "base_aqi":          int(round(base)),
-        "base_as_of":        base_as_of,
+        "base_as_of":        _to_ist(base_as_of),
     }
 
     _cache[cache_key] = {"ts": now_ts, "data": result}

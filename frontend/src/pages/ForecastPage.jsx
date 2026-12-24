@@ -95,7 +95,7 @@ export default function ForecastPage({ cities }) {
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement("a");
     a.href     = url;
-    a.download = `aqi-forecast-${city}-${new Date().toISOString().split("T")[0]}.csv`;
+    a.download = `aqi-forecast-${city}-${data.generated_at.split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

@@ -178,7 +178,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
   const tc = TREND_CFG[trend] ?? TREND_CFG.STABLE;
 
   const genTime = (() => {
-    try { return new Date(generated_at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(generated_at).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }); }
     catch { return "—"; }
   })();
 
@@ -189,7 +189,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
         <div>
           <div className="mono fc-eyebrow">24H AQI FORECAST · DIURNAL AI MODEL</div>
           <div className="fc-city-name">{cityName ?? forecastData.city}</div>
-          <div className="mono fc-meta">Generated {genTime} · Updates hourly</div>
+          <div className="mono fc-meta">Generated {genTime} IST · Updates hourly</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
           <div className="fc-trend-badge" style={{ background: tc.bg, borderColor: tc.border }}>

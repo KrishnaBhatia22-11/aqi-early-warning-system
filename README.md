@@ -149,14 +149,13 @@ Source: `research/aqi_estimation/results/20261012T135944Z-6e220f0c/RESULTS_SUMMA
 | GET | `/api/v1/cities` | All 37 live cities, multi-station averaged AQI |
 | GET | `/api/v1/city/{city}` | Single city — all pollutants, all stations |
 | POST | `/api/v1/predict` | XGBoost AQI prediction + SHAP values |
-| POST | `/api/v1/forecast` | 24h diurnal AQI forecast |
+| POST | `/api/v1/forecast` | 24h diurnal AQI forecast (all times in IST) |
 | POST | `/api/v1/chat` | GPT-OSS 20B (openai/gpt-oss-20b) via Groq chatbot with live AQI context |
 | GET | `/api/v1/cropburn/status` | Crop burning 4-signal detection |
 | GET | `/api/v1/weather/{city}` | Weather + AQI correlation data |
 | GET | `/api/v1/db/history` | Real hourly AQI from PostgreSQL |
 | GET | `/api/v1/db/status` | Database row count |
 | GET | `/api/v1/db/audit` | Full data quality audit report |
-| GET | `/api/v1/db/cleanup` | Remove bad/invalid rows (admin) |
 | POST | `/api/v1/alerts/subscribe` | Email alert subscription |
 | POST | `/api/v1/health/impact` | Health impact calculator |
 | GET | `/api/v1/compare` | Side-by-side city comparison |
@@ -197,7 +196,7 @@ Source: `research/aqi_estimation/results/20261012T135944Z-6e220f0c/RESULTS_SUMMA
 | Coverage | May 13, 2026 → present |
 | Frequency | Every 60 minutes via APScheduler |
 | Columns | city, aqi, pm25, pm10, no2, co, so2, o3, station_name, timestamp |
-| Validation | Rows with impossible pollutant values automatically flagged and removed |
+| Validation | Readings with a missing or out-of-range AQI are not stored; `/db/audit` counts suspicious rows |
 
 ---
 
@@ -216,7 +215,7 @@ aqi-early-warning-system/
 │       ├── forecast.py         # /forecast (24h diurnal)
 │       ├── chat.py             # /chat (GPT-OSS 20B via Groq)
 │       ├── alerts.py           # /alerts/subscribe (Resend)
-│       ├── db.py               # /db/history, /db/status, /db/audit, /db/cleanup
+│       ├── db.py               # /db/history, /db/status, /db/audit
 │       ├── cropburn.py         # /cropburn/status (NASA FIRMS)
 │       ├── weather.py          # /weather/{city} (OpenWeatherMap)
 │       ├── health.py           # /health/impact
