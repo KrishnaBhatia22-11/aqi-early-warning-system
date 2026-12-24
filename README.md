@@ -7,7 +7,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16K%2B%20rows-336791?style=for-the-badge&logo=postgresql)](https://render.com)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-> Real-time AI-powered air quality monitoring, prediction, and early warning for 37 Indian cities.  
+> Real-time AI-powered air quality monitoring, prediction, and early warning for 45 Indian cities.  
 
 ---
 
@@ -43,17 +43,17 @@ This project was built to change that. One student, one laptop, Faridabad.
 ## Features
 
 ### Live Monitoring
-- 37 Indian cities with real CPCB data from 200+ stations
+- 45 Indian cities with real CPCB data from 200+ stations
 - Multi-station averaging — up to 15 stations per city (Delhi), weighted by data freshness
 - Bad sensor filtering — stations reporting impossible PM values (≥500 µg/m³) automatically excluded
 - India map — clickable city dots, color-coded by AQI category (Leaflet.js)
 - Threat Matrix — all cities ranked by AQI in real time
 - Live ticker — scrolling city AQI feed across the top
+- Estimated daily pattern (24h) — the current reading scaled by fixed hourly, weekday and monthly multipliers plus small random noise. Not a machine learning forecast, and its accuracy has not been tested
 
 ### AI & ML
 - XGBoost prediction — temporal 2020 test R²≈0.90, MAE≈15.8 AQI points (see ML Pipeline), trained on city_day.csv across 26 Indian cities (2015–2020)
 - SHAP TreeExplainer — shows which pollutant drives each prediction
-- 24h diurnal forecast — physics-informed model anchored to live AQI, peaks at morning rush (07–09) and evening (17–19)
 - Anomaly detection — Z-score spike flagging with city baseline comparison
 - Model benchmarks — XGBoost temporal-test results; LightGBM and Random Forest not re-evaluated
 - AI chatbot — GPT-OSS 20B (openai/gpt-oss-20b) via Groq with live city AQI injected as context per query
@@ -63,7 +63,7 @@ This project was built to change that. One student, one laptop, Faridabad.
 - **AQI Time Machine** — 16,000+ real hourly readings from PostgreSQL, Recharts visualization, 1d/3d/7d/12d selector
 - **Health Impact Calculator** — cigarette equivalent, WHO limit %, PM2.5 inhaled (mg), life minutes lost per day, across 7 population groups
 - **Weather + AQI Correlation** — OpenWeatherMap integration showing how temperature, humidity, wind speed, and rainfall affect pollution
-- **City Intelligence Dashboard** — 7-day trend, pollutant breakdown (pie), 30-day AQI calendar heatmap, 72h forecast chart
+- **City Intelligence Dashboard** — 7-day trend, pollutant breakdown (pie), 30-day AQI calendar heatmap, 24h estimated daily pattern chart
 - **City Comparison** — side-by-side AQI, pollutants, population, cigarette equivalent diff
 - **Email Alerts** — threshold-based alerts via Resend, 3000/month free tier
 - **PWA** — installable on Android/desktop, works offline
@@ -146,10 +146,10 @@ Source: `research/aqi_estimation/results/20261012T135944Z-6e220f0c/RESULTS_SUMMA
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/api/v1/cities` | All 37 live cities, multi-station averaged AQI |
+| GET | `/api/v1/cities` | All 45 covered cities, multi-station averaged AQI |
 | GET | `/api/v1/city/{city}` | Single city — all pollutants, all stations |
 | POST | `/api/v1/predict` | XGBoost AQI prediction + SHAP values |
-| POST | `/api/v1/forecast` | 24h diurnal AQI forecast (all times in IST) |
+| POST | `/api/v1/forecast` | 24h estimated daily pattern, not machine learning (all times in IST) |
 | POST | `/api/v1/chat` | GPT-OSS 20B (openai/gpt-oss-20b) via Groq chatbot with live AQI context |
 | GET | `/api/v1/cropburn/status` | Crop burning 4-signal detection |
 | GET | `/api/v1/weather/{city}` | Weather + AQI correlation data |
@@ -169,10 +169,10 @@ Source: `research/aqi_estimation/results/20261012T135944Z-6e220f0c/RESULTS_SUMMA
 
 | Route | Page |
 |---|---|
-| `/` | Live Map — India map, 37 cities, Threat Matrix |
+| `/` | Live Map — India map, 45 cities, Threat Matrix |
 | `/predict` | AQI Predictor — XGBoost dials + SHAP chart |
 | `/health` | Health Impact Calculator |
-| `/forecast` | 24h Diurnal Forecast |
+| `/forecast` | 24h Estimated Daily Pattern |
 | `/cities` | City Intelligence Dashboard |
 | `/compare` | Side-by-side City Comparison |
 | `/history` | AQI Time Machine — real DB data |
@@ -212,7 +212,7 @@ aqi-early-warning-system/
 │   └── routes/
 │       ├── city.py             # /cities, /city/{name}
 │       ├── predict.py          # /predict (XGBoost + SHAP)
-│       ├── forecast.py         # /forecast (24h diurnal)
+│       ├── forecast.py         # /forecast (24h estimated daily pattern)
 │       ├── chat.py             # /chat (GPT-OSS 20B via Groq)
 │       ├── alerts.py           # /alerts/subscribe (Resend)
 │       ├── db.py               # /db/history, /db/status, /db/audit
@@ -222,7 +222,7 @@ aqi-early-warning-system/
 │       ├── anomaly.py          # /anomaly/detect
 │       └── models_routes.py    # /models/comparison
 ├── config/
-│   └── settings.py             # 37 cities config, coordinates, station lists
+│   └── settings.py             # 53 cities config (45 with CPCB coverage), coordinates, station lists
 ├── src/data/
 │   ├── cpcb_client.py          # National CPCB pull, station grouping, filters, cache
 │   └── india_aqi.py            # India CPCB National AQI: breakpoints, sub-indices, categories

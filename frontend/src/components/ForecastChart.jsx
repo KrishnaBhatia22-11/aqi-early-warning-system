@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState, useCallback } from "react";
+import { FORECAST_NOTE } from "../utils/forecastNote";
 
 // ── SVG layout (viewBox coords — responsive via CSS)
 const W = 900, H = 320;
@@ -64,7 +65,7 @@ function Skeleton({ slow }) {
         {[0, 1, 2].map(i => <div key={i} className="fc-skel-stat" />)}
       </div>
       {slow && (
-        <div className="mono fc-skel-wake">⏳ WAKING UP FORECAST ENGINE — RENDER COLD START...</div>
+        <div className="mono fc-skel-wake">⏳ WAKING UP THE SERVER — RENDER COLD START...</div>
       )}
     </div>
   );
@@ -122,7 +123,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
     return (
       <div className="fc-error glass-strong">
         <div className="mono" style={{ color: "#ef3a4d", fontSize: 11, letterSpacing: "0.15em", marginBottom: 8 }}>
-          FORECAST UNAVAILABLE
+          ESTIMATE UNAVAILABLE
         </div>
         <div style={{ color: "rgba(255,255,255,0.45)", fontSize: 13 }}>{error}</div>
         <div className="mono" style={{ color: "rgba(255,255,255,0.25)", fontSize: 10, marginTop: 12 }}>
@@ -142,7 +143,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
   // Clamp lower bound to chart floor (fy(0) = MT+PH)
   const lowerPts = forecast.map((d, i) => [fx(i), fy(Math.max(0, d.lower))]);
 
-  // Confidence band: upper curve forward → lower curve backward → close
+  // Illustrative range band: upper curve forward → lower curve backward → close
   const bandPath =
     `M ${upperPts[0][0].toFixed(1)} ${upperPts[0][1].toFixed(1)}` +
     crSegs(upperPts) +
@@ -187,9 +188,9 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
       {/* ── Header */}
       <div className="fc-header">
         <div>
-          <div className="mono fc-eyebrow">24H AQI FORECAST · DIURNAL AI MODEL</div>
+          <div className="mono fc-eyebrow">24H AQI · ESTIMATED DAILY PATTERN</div>
           <div className="fc-city-name">{cityName ?? forecastData.city}</div>
-          <div className="mono fc-meta">Generated {genTime} IST · Updates hourly</div>
+          <div className="mono fc-meta">Generated {genTime} IST · Updates hourly · Shaded band: illustrative range</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
           <div className="fc-trend-badge" style={{ background: tc.bg, borderColor: tc.border }}>
@@ -249,7 +250,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
             </g>
           ))}
 
-          {/* Confidence band — inside clip, revealed left-to-right */}
+          {/* Illustrative range band — inside clip, revealed left-to-right */}
           <g clipPath={`url(#${clipId})`}>
             <path d={bandPath} fill={avgColor} opacity="0.18" />
           </g>
@@ -314,7 +315,7 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
             const cx  = fx(hoverIdx);
             const cy  = fy(d.aqi);
             const col = aqiColor(d.aqi);
-            const TW  = 138, TH = 80;
+            const TW  = 158, TH = 80;
             const tx  = hoverIdx > 19 ? cx - TW - 10 : cx + 10;
             const ty  = Math.max(MT + 4, Math.min(MT + PH - TH - 4, cy - TH / 2));
             return (
@@ -334,13 +335,15 @@ export default function ForecastChart({ forecastData, loading, slowLoad, error, 
                 </text>
                 <text x={tx + 10} y={ty + 65}
                   fontFamily="JetBrains Mono" fontSize="8" fill="rgba(255,255,255,0.3)">
-                  {d.lower}–{d.upper} · {d.confidence ?? "—"}% conf.
+                  {d.lower}–{d.upper} illustrative range
                 </text>
               </g>
             );
           })()}
         </svg>
       </div>
+
+      <p className="fc-note">{FORECAST_NOTE}</p>
 
       {/* ── Stat cards */}
       <div className="fc-stats">

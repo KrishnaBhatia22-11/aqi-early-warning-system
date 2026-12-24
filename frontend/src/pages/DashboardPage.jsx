@@ -4,6 +4,7 @@ import { aqiCategory } from "../utils/aqiCategory";
 import AnomalyBanner from "../components/AnomalyBanner";
 import ShareButton from "../components/ShareButton";
 import { detectAnomaly, fetchForecast } from "../utils/api";
+import { FORECAST_NOTE } from "../utils/forecastNote";
 import { useCityHistory } from "../utils/useCityHistory";
 import { formatAsOf } from "../utils/feed";
 
@@ -110,7 +111,7 @@ export default function DashboardPage({ cities, feed, initialCity }) {
   const { points: monthPoints } = useCityHistory(cityData?.name, 30);
   const trend = trendPoints.map(p => p.aqi);
 
-  // 24h modelled forecast from the API, anchored to the AQI shown (live or stored).
+  // 24h estimated daily pattern from the API, anchored to the AQI shown (live or stored).
   const baseAqi = cityData?.aqi ?? null;
   const baseMode = cityData?.data_mode ?? null;
   const baseAsOf = cityData?.as_of ?? null;
@@ -235,8 +236,8 @@ export default function DashboardPage({ cities, feed, initialCity }) {
 
         <div className="dash-card glass-strong dash-forecast">
           <div className="panel-header">
-            <span className="mono panel-title">24H MODELLED FORECAST</span>
-            <span className="mono panel-meta">DIURNAL MODEL{snapshot ? " · ANCHORED TO STORED READING" : ""}</span>
+            <span className="mono panel-title">24H ESTIMATED DAILY PATTERN</span>
+            <span className="mono panel-meta">{snapshot ? "FROM STORED READING" : ""}</span>
           </div>
           {forecastValues.length >= 2 ? (
             <>
@@ -245,10 +246,11 @@ export default function DashboardPage({ cities, feed, initialCity }) {
                 PEAK: <span style={{ color: "#ef3a4d" }}>{forecast.peak.aqi}</span>
                 &nbsp;&nbsp;LOW: <span style={{ color: "#34d27a" }}>{forecast.low.aqi}</span>
               </div>
+              <p className="fc-note">{FORECAST_NOTE}</p>
             </>
           ) : (
             <div className="mono feed-stored-note" style={{ padding: 16 }}>
-              {forecast?.error ?? (cityData ? "Loading…" : "Forecast needs a current or stored reading.")}
+              {forecast?.error ?? (cityData ? "Loading…" : "This estimate needs a current or stored reading.")}
             </div>
           )}
         </div>

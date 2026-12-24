@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from api.limiter import limiter
 from api import snapshot as snap
 
@@ -103,9 +103,50 @@ class ForecastRequest(BaseModel):
     base_as_of: Optional[str] = None
 
 
-@router.post("/forecast")
+class ForecastHour(BaseModel):
+    hour: str = Field(description="Hour of day in India time (IST), HH:MM")
+    date_label: str = Field(description="India date of this hour, e.g. 24 Dec")
+    aqi: int = Field(description="Estimated AQI: the base reading scaled by fixed multipliers, plus small random noise")
+    upper: int = Field(description="Top of an illustrative range. Not a statistical interval")
+    lower: int = Field(description="Bottom of an illustrative range. Not a statistical interval")
+    category: str = Field(description="CPCB category of the estimated AQI")
+    confidence: int = Field(description=(
+        "Not a measured confidence. A fixed number that falls from 92 to 72 over the 24 hours, the same "
+        "for every city, set by the width of the illustrative range. Kept only so existing clients keep working"
+    ))
+
+
+class ForecastExtreme(BaseModel):
+    hour: str
+    aqi: int
+    category: str
+
+
+class ForecastResponse(BaseModel):
+    city: str
+    generated_at: str = Field(description="When the estimate was made, in India time")
+    forecast: list[ForecastHour] = Field(description="24 hourly estimates, starting at the current hour")
+    peak: ForecastExtreme
+    low: ForecastExtreme
+    trend: str = Field(description="RISING, FALLING or STABLE: second 12 hours compared with the first 12")
+    mean_aqi: int
+    severity_forecast: str = Field(description="Lowest to highest category in the 24 estimates")
+    recommendation: str
+    base_aqi_source: str = Field(description="live_cpcb or stored_snapshot")
+    base_aqi: int = Field(description="The reading the estimate starts from")
+    base_as_of: Optional[str] = Field(description="Time of that reading in India time, if known")
+
+
+@router.post("/forecast", response_model=ForecastResponse, summary="Estimated daily pattern (24 hours)")
 @limiter.limit("20/minute")
 async def forecast_aqi(req: ForecastRequest, request: Request):
+    """
+    Estimated from the current reading and a typical daily pattern. Not a machine learning
+    forecast, and its accuracy has not been tested.
+
+    The current reading is scaled by fixed hourly, weekday and monthly multipliers, with small
+    random noise added. `upper` and `lower` are an illustrative range, and `confidence` is not measured.
+    """
     city_input = req.city.strip()
     norm_city = CITY_NORM.get(city_input.lower(), city_input)
     now = datetime.now(IST)
@@ -158,7 +199,7 @@ async def forecast_aqi(req: ForecastRequest, request: Request):
         raw = neutral_base * DIURNAL[h] * seasonal_mult * dow_mult
         raw = max(0.0, raw + rng.gauss(0, 0.03 * raw))  # 3% sigma noise
 
-        # Confidence band: ±8% at hour 0, expanding linearly to ±28% at hour 23
+        # Illustrative range (not measured): ±8% at hour 0, expanding linearly to ±28% at hour 23
         conf_pct = 0.08 + 0.20 * (i / 23)
         upper = min(500.0, raw * (1.0 + conf_pct))
         lower = max(0.0, raw * (1.0 - conf_pct))

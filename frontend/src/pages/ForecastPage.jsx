@@ -86,16 +86,16 @@ export default function ForecastPage({ cities }) {
   const downloadCSV = () => {
     if (!data) return;
     const rows = [
-      "Hour,Date,AQI,Upper,Lower,Category,Confidence%",
+      "Hour,Date,AQI,Upper (illustrative range),Lower (illustrative range),Category",
       ...data.forecast.map(f =>
-        `${f.hour},${f.date_label},${f.aqi},${f.upper},${f.lower},${f.category},${f.confidence ?? ""}`
+        `${f.hour},${f.date_label},${f.aqi},${f.upper},${f.lower},${f.category}`
       ),
     ];
     const blob = new Blob([rows.join("\n")], { type: "text/csv" });
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement("a");
     a.href     = url;
-    a.download = `aqi-forecast-${city}-${data.generated_at.split("T")[0]}.csv`;
+    a.download = `aqi-estimated-daily-pattern-${city}-${data.generated_at.split("T")[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -104,11 +104,11 @@ export default function ForecastPage({ cities }) {
     <div className="forecast-page">
       {/* ── Hero */}
       <div className="forecast-hero">
-        <div className="mono forecast-eyebrow">DIURNAL AI MODEL · 24-HOUR FORECAST · UPDATED HOURLY</div>
-        <h1 className="display forecast-title">AQI Forecast</h1>
+        <div className="mono forecast-eyebrow">NEXT 24 HOURS · UPDATED HOURLY</div>
+        <h1 className="display forecast-title">Estimated Daily Pattern</h1>
         <p className="forecast-sub">
-          Diurnal model anchored to the latest CPCB reading (live, or stored when the feed is down).
-          Peaks at morning rush (07–09) and evening (17–19).
+          The latest CPCB reading (live, or stored when the feed is down) scaled by a typical daily
+          pattern, which peaks at morning rush (07–09) and evening (17–19).
         </p>
       </div>
 
@@ -222,10 +222,9 @@ export default function ForecastPage({ cities }) {
                 <tr>
                   <th className="mono">HOUR</th>
                   <th className="mono">AQI</th>
-                  <th className="mono">UPPER</th>
-                  <th className="mono">LOWER</th>
+                  <th className="mono">UPPER (ILLUSTRATIVE RANGE)</th>
+                  <th className="mono">LOWER (ILLUSTRATIVE RANGE)</th>
                   <th className="mono">CATEGORY</th>
-                  <th className="mono">CONF.</th>
                 </tr>
               </thead>
               <tbody>
@@ -239,9 +238,6 @@ export default function ForecastPage({ cities }) {
                       <td className="mono" style={{ color: "rgba(255,255,255,0.4)" }}>{row.lower}</td>
                       <td>
                         <span className={`badge ${cat.klass}`} style={{ fontSize: 10 }}>{cat.name}</span>
-                      </td>
-                      <td className="mono" style={{ color: "rgba(255,255,255,0.4)" }}>
-                        {row.confidence ?? "—"}%
                       </td>
                     </tr>
                   );

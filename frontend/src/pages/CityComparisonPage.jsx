@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { fetchForecast } from "../utils/api";
+import { FORECAST_NOTE } from "../utils/forecastNote";
 import { aqiCategory, catColor, AQI_BANDS, AQI_STANDARD_LABEL } from "../utils/aqiCategory";
 
 const BASE = "https://aqi-api-y2qs.onrender.com";
@@ -387,7 +388,7 @@ export default function CityComparisonPage({ cities = [] }) {
         <span className="mono cmp-eyebrow">CITY COMPARISON</span>
         <h1 className="display cmp-title">How does your city stack up?</h1>
         <p className="cmp-subtitle">
-          Compare air quality, health impact and forecast between any two Indian cities.
+          Compare air quality, health impact and estimated daily pattern between any two Indian cities.
         </p>
       </div>
 
@@ -532,12 +533,12 @@ export default function CityComparisonPage({ cities = [] }) {
             </section>
           )}
 
-          {/* ── SECTION 4 — FORECAST CHART ────────────────────── */}
+          {/* ── SECTION 4 — ESTIMATED DAILY PATTERN ────────────────────── */}
           {data.forecast1.length > 0 && data.forecast2.length > 0 && (
             <section className="cmp-forecast-section">
               <div className="cmp-sec-header">
-                <h2 className="cmp-sec-title">Next 24 Hours — How will it change?</h2>
-                <p className="mono cmp-sec-sub">Based on current readings and diurnal patterns</p>
+                <h2 className="cmp-sec-title">Next 24 Hours — Estimated Daily Pattern</h2>
+                <p className="mono cmp-sec-sub">{FORECAST_NOTE}</p>
               </div>
               <div className="glass-strong cmp-fc-card">
                 <ForecastDualChart

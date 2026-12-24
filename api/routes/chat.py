@@ -63,8 +63,10 @@ PAGES AND FEATURES:
 /health — Health Impact Calculator:
   cigarette equivalent, WHO limit %, PM2.5 inhaled,
   life minutes lost per day
-/forecast — 24-hour AQI forecast using physics-informed
-  diurnal model
+/forecast — Estimated daily pattern for the next 24 hours:
+  the current reading scaled by fixed typical-day multipliers.
+  NOT a machine learning forecast; its accuracy has not been
+  tested. Its upper/lower band is only an illustrative range
 /cities — City Intelligence Dashboard — all covered cities
 /compare — Compare any two cities side by side
 /history — AQI Time Machine — historical data
@@ -149,7 +151,7 @@ BACKEND API ROUTES:
 POST /api/v1/predict — XGBoost prediction
 GET  /api/v1/cities — live cities with multi-station data
 GET  /api/v1/weather/{city} — OpenWeatherMap data
-POST /api/v1/forecast — 24H diurnal forecast
+POST /api/v1/forecast — 24H estimated daily pattern (not ML)
 POST /api/v1/health/impact — health calculator
 GET  /api/v1/compare — city comparison
 GET  /api/v1/history/{city} — historical data

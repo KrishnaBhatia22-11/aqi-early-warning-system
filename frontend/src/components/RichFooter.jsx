@@ -65,7 +65,7 @@ export default function RichFooter({ setPage }) {
             <button onClick={() => setPage("map")}>Live Map</button>
             <button onClick={() => setPage("predict")}>AQI Predictor</button>
             <button onClick={() => setPage("health")}>Health Impact</button>
-            <button onClick={() => setPage("forecast")}>24H Forecast</button>
+            <button onClick={() => setPage("forecast")}>Estimated Daily Pattern</button>
             <button onClick={() => setPage("cities")}>City Dashboard</button>
             <button onClick={() => setPage("alerts")}>Alerts</button>
             <button onClick={() => setPage("chat")}>AI Chatbot</button>

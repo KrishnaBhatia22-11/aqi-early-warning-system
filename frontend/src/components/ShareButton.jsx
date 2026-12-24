@@ -23,7 +23,7 @@ export default function ShareButton({ city }) {
   if (!city) return null;
 
   const shareUrl = `${BACKEND}/api/v1/share/${slugify(city)}`;
-  const shareText = `${city} air quality is live right now — see the forecast:`;
+  const shareText = `${city} air quality is live right now — see the city report:`;
 
   const handleShare = async () => {
     if (navigator.share) {

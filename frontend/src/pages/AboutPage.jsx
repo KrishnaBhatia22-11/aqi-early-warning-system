@@ -26,7 +26,7 @@ export default function AboutPage() {
         <h1 className="display about-title">About This Project</h1>
         <p className="about-mission">
           Air quality data from the Central Pollution Control Board (CPCB, via data.gov.in), with
-          alerts, forecasts and an open-source codebase. Built to make that data easier to read.
+          alerts, an estimated daily pattern and an open-source codebase. Built to make that data easier to read.
         </p>
       </section>
 

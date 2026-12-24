@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { predictAQI, fetchCities, fetchHealth } from "../utils/api";
+import { predictAQI, fetchCities, fetchHealth, fetchForecast } from "../utils/api";
 
 const ENDPOINTS = [
   {
@@ -33,6 +33,18 @@ const ENDPOINTS = [
   "aqi": 187,
   "category": "Moderate",
   "shap_values": { "PM2.5": 42.1, "PM10": 18.3, ... }
+}`,
+  },
+  {
+    method: "POST",
+    path: "/api/v1/forecast",
+    desc: "Estimated daily pattern for the next 24 hours: the current reading scaled by fixed hourly, weekday and monthly multipliers, plus small random noise. Not a machine learning forecast, and its accuracy has not been tested. \"upper\" and \"lower\" are an illustrative range. \"confidence\" is not measured: it is a fixed number that falls from 92 to 72 over the 24 hours, kept only so existing clients keep working. Times are in IST.",
+    body: `{ "city": "Delhi" }`,
+    response: `{
+  "city": "Delhi",
+  "generated_at": "2026-01-01T13:30:00+05:30",
+  "forecast": [{ "hour": "13:00", "date_label": "01 Jan", "aqi": 187, "upper": 202, "lower": 172, "category": "Moderate", "confidence": 92 }, ...],
+  ...
 }`,
   },
 ];
@@ -88,6 +100,7 @@ export default function ApiPage() {
       let result;
       if (ep.path === "/health") result = await fetchHealth();
       else if (ep.path === "/cities") result = await fetchCities();
+      else if (ep.path === "/api/v1/forecast") result = await fetchForecast("Delhi");
       else result = await predictAQI({ "PM2.5": 60, PM10: 90, NO: 12, NO2: 40, NOx: 52, NH3: 18, CO: 1.2, SO2: 20, O3: 45 });
       setTestResult({ ok: true, data: result });
     } catch (e) {

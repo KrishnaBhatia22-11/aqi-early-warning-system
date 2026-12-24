@@ -48,7 +48,7 @@ export const SEO = {
   map: {
     title: "AQI Early Warning System — Live Air Quality for 37 Indian Cities",
     description:
-      "Live, real-time Air Quality Index (AQI) for 37 Indian cities. Track PM2.5, PM10 and pollution on an interactive map with ML forecasts — free and real-time.",
+      "Live, real-time Air Quality Index (AQI) for 37 Indian cities. Track PM2.5, PM10 and pollution on an interactive map with an estimated daily pattern — free and real-time.",
   },
   predict: {
     title: "AQI Predictor — ML-Powered Air Quality Prediction | AQI Early Warning",
@@ -61,14 +61,14 @@ export const SEO = {
       "See how today's air quality affects your health. Personalised AQI risk, PM2.5 exposure and protective advice for 37 Indian cities — free to use.",
   },
   forecast: {
-    title: "24-Hour AQI Forecast for Indian Cities | AQI Early Warning System",
+    title: "Estimated Daily AQI Pattern for Indian Cities | AQI Early Warning System",
     description:
-      "ML-powered 24-hour AQI forecast for 37 Indian cities. Plan ahead with hourly air-quality and PM2.5 predictions — free, real-time and updated continuously.",
+      "Estimated daily pattern of AQI for the next 24 hours in Indian cities, from the current reading and a typical day. Not a machine learning forecast.",
   },
   models: {
     title: "Model Intelligence — AQI Prediction ML Models | AQI Early Warning",
     description:
-      "Explore the machine-learning models behind our AQI forecasts: accuracy metrics, R² scores, feature importance and SHAP explainability for Indian air quality.",
+      "Explore the machine-learning models behind our AQI Predictor: accuracy metrics, R² scores, feature importance and SHAP explainability for Indian air quality.",
   },
   cities: {
     title: "City Air Quality Dashboard — Live AQI Analytics | AQI Early Warning",
@@ -93,7 +93,7 @@ export const SEO = {
   about: {
     title: "About — How the AQI Early Warning System Works | India Air Quality",
     description:
-      "Learn how the AQI Early Warning System uses official CPCB data, machine learning and SHAP explainability to track and forecast air quality across India.",
+      "Learn how the AQI Early Warning System uses official CPCB data, machine learning and SHAP explainability to track and estimate air quality across India.",
   },
   login: {
     title: "Sign In | AQI Early Warning System",
@@ -108,7 +108,7 @@ export const SEO = {
   api: {
     title: "Free Public Air Quality API for India | AQI Early Warning System",
     description:
-      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and forecasts for 37 cities — open and developer-friendly.",
+      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and estimated daily patterns for 37 cities — open and developer-friendly.",
   },
   history: {
     title: "AQI Time Machine — Historical Air Quality Data | AQI Early Warning",
