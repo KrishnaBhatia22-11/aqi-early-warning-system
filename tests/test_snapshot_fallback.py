@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from api import snapshot as snap
 from api.limiter import limiter
-from api.routes import anomaly, chat, city, compare, forecast
+from api.routes import anomaly, chat, city, compare
 
 STORED_AT = datetime(2026, 10, 9, 14, 0, tzinfo=timezone.utc)
 
@@ -116,20 +116,6 @@ class ChatContextTests(unittest.TestCase):
 
 
 class NoDefaultsTests(unittest.TestCase):
-    def test_forecast_without_any_reading_is_503_not_a_default(self):
-        with mock.patch.object(snap, "resolve_city_aqi", mock.AsyncMock(return_value=None)):
-            response = client(forecast.router).post("/api/v1/forecast", json={"city": "Delhi"})
-        self.assertEqual(response.status_code, 503)
-        self.assertIn("forecast unavailable", response.json()["detail"])
-
-    def test_forecast_uses_stored_snapshot_and_says_so(self):
-        resolved = {"aqi": 200.0, "dominant_pollutant": None, "data_mode": "snapshot", "as_of": STORED_AT.isoformat()}
-        with mock.patch.object(snap, "resolve_city_aqi", mock.AsyncMock(return_value=resolved)):
-            body = client(forecast.router).post("/api/v1/forecast", json={"city": "Lucknow"}).json()
-        self.assertEqual(body["base_aqi_source"], "stored_snapshot")
-        self.assertEqual(body["base_as_of"], "2026-10-09T19:30:00+05:30")  # STORED_AT in India time
-        self.assertEqual(body["base_aqi"], 200)
-
     def test_compare_without_any_reading_is_503(self):
         with mock.patch.object(snap, "resolve_city_aqi", mock.AsyncMock(return_value=None)):
             response = client(compare.router).get("/api/v1/compare?city1=Delhi&city2=Mumbai")
@@ -151,7 +137,7 @@ class NoDefaultsTests(unittest.TestCase):
         self.assertEqual(body["data_quality"], "none")
 
     def test_no_default_aqi_dicts_remain(self):
-        for module in (forecast, compare, anomaly):
+        for module in (compare, anomaly):
             self.assertFalse(hasattr(module, "CITY_DEFAULTS") or hasattr(module, "_CITY_DEFAULTS"), module.__name__)
 
 

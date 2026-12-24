@@ -63,10 +63,10 @@ PAGES AND FEATURES:
 /health — Health Impact Calculator:
   cigarette equivalent, WHO limit %, PM2.5 inhaled,
   life minutes lost per day
-/forecast — Estimated daily pattern for the next 24 hours:
-  the current reading scaled by fixed typical-day multipliers.
-  NOT a machine learning forecast; its accuracy has not been
-  tested. Its upper/lower band is only an illustrative range
+/last-24-hours — Real stored readings of the last 24 hours.
+  This app has NO forecast of future AQI. An hourly pattern was
+  tested in December 2026 and was not better than assuming the
+  value stays the same, so it was removed. Never predict future AQI
 /cities — City Intelligence Dashboard — all covered cities
 /compare — Compare any two cities side by side
 /history — AQI Time Machine — historical data
@@ -84,7 +84,8 @@ PAGES AND FEATURES:
 
 DATA ARCHITECTURE:
 - Indian cities covered: use the live city list injected below; do not quote a fixed count
-- Multi-station averaging with outlier removal (station counts are in the live data)
+- City AQI = plain average of all valid stations, as in CPCB's bulletin (since 24 December 2026).
+  Only broken sensors are left out: impossible values, or one value for 24 hours
 - Stations older than 48h are dropped, never shown as current
 - Every reading shows station count and data quality
 - NEVER shows fake or synthetic data
@@ -151,7 +152,7 @@ BACKEND API ROUTES:
 POST /api/v1/predict — XGBoost prediction
 GET  /api/v1/cities — live cities with multi-station data
 GET  /api/v1/weather/{city} — OpenWeatherMap data
-POST /api/v1/forecast — 24H estimated daily pattern (not ML)
+GET  /api/v1/db/history?city=Delhi&days=1 — stored hourly readings
 POST /api/v1/health/impact — health calculator
 GET  /api/v1/compare — city comparison
 GET  /api/v1/history/{city} — historical data

@@ -10,7 +10,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 
-from api.routes import predict, city, chat, forecast, anomaly, models, health
+from api.routes import predict, city, chat, anomaly, models, health
 from api.routes import weather, compare, history, share, cropburn, cpcb
 from api.routes.db import router as db_router
 from api.routes.alerts import router as alerts_router
@@ -90,7 +90,6 @@ app.add_middleware(SlowAPIMiddleware)
 app.include_router(predict.router,   prefix="/api/v1", tags=["Prediction"])
 app.include_router(city.router,      prefix="/api/v1", tags=["City Data"])
 app.include_router(chat.router,      prefix="/api/v1", tags=["Chatbot"])
-app.include_router(forecast.router,  prefix="/api/v1", tags=["Forecast"])
 app.include_router(anomaly.router,   prefix="/api/v1", tags=["Anomaly"])
 app.include_router(models.router,    prefix="/api/v1", tags=["Models"])
 app.include_router(health.router,    prefix="/api/v1", tags=["Health"])

@@ -208,7 +208,7 @@ def _render_default():
     sub = f"AQI for {count} cities from CPCB" if count else "Air quality data from CPCB (data.gov.in)"
     sf = _fit_font(d, sub, W - 2 * MARGIN, 44, min_size=28)
     d.text((MARGIN, 322), sub, font=sf, fill="#d7d2c9", anchor="la")
-    d.text((MARGIN, 386), "Estimated daily pattern · Health impact · Anomaly alerts",
+    d.text((MARGIN, 386), "Last 24 hours · Health impact · Anomaly alerts",
            font=_load_font(30), fill=DIM, anchor="la")
     _draw_footer(d, ACCENT)
     return img
@@ -334,7 +334,7 @@ def share_landing(slug: str):
         return HTMLResponse(
             _share_html(
                 title="AQI Early Warning System — India's Air Quality",
-                desc="Air quality for Indian cities from CPCB data. Estimated daily pattern and health impact.",
+                desc="Air quality for Indian cities from CPCB data. Readings of the last 24 hours and health impact.",
                 image=f"{BACKEND}/api/v1/og/default.png",
                 share_url=share_url,
                 redirect=f"{FRONTEND}/",
@@ -352,7 +352,7 @@ def share_landing(slug: str):
     return HTMLResponse(
         _share_html(
             title=title,
-            desc=f"Air quality for {city} from CPCB data. Estimated daily pattern and health impact.",
+            desc=f"Air quality for {city} from CPCB data. Readings of the last 24 hours and health impact.",
             image=f"{BACKEND}/api/v1/og/{slug}.png",
             share_url=share_url,
             redirect=f"{FRONTEND}/cities?city={quote(city)}",

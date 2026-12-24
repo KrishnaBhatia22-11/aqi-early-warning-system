@@ -9,7 +9,6 @@ os.environ.setdefault("DATABASE_URL", "postgresql://u:p@localhost:5432/db")
 from fastapi.testclient import TestClient
 
 from api.main import app
-from api.routes.forecast import _recommendation
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -39,11 +38,17 @@ class SiteTextTests(unittest.TestCase):
         body = json.loads(re.search(r'path: "/api/v1/predict".*?body: `(.*?)`', page, flags=re.S).group(1))
         self.assertEqual(TestClient(app).post("/api/v1/predict", json=body).status_code, 200)
 
-    def test_advice_from_the_estimate_suggests_and_does_not_instruct(self):
-        for peak in (30, 80, 150, 250, 350, 450):
-            for trend in ("RISING", "FALLING", "STABLE"):
-                self.assertNotRegex(_recommendation(peak, trend), r"(?i)mandatory|avoid|should|must|stay indoors|will ")
-        self.assertIn("Consider an N95 mask if you go out", _recommendation(350, "STABLE"))
+    def test_no_page_offers_a_forecast(self):
+        files = [*(ROOT / "frontend/src").rglob("*.js*"), ROOT / "frontend/index.html",
+                 ROOT / "api/routes/share.py", ROOT / "api/routes/chat.py", ROOT / "README.md"]
+        for path in files:
+            self.assertNotRegex(path.read_text(encoding="utf-8"),
+                                r"(?i)estimated daily pattern|/api/v1/forecast|24-?h(our)? forecast", path.name)
+
+    def test_history_charts_say_the_calculation_changed(self):
+        self.assertIn("changed on 24 December 2026", read("frontend/src/utils/readings.js"))
+        for page in ("AQITimeMachinePage", "DashboardPage", "CityComparisonPage", "Last24hPage"):
+            self.assertIn("{METHOD_NOTE}", read(f"frontend/src/pages/{page}.jsx"), page)
 
 
 if __name__ == "__main__":
