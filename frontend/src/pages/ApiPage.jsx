@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { predictAQI, fetchCities, fetchHealth, fetchForecast } from "../utils/api";
+import { predictAQI, fetchCities, fetchHealth, fetchDbHistory } from "../utils/api";
 
 const ENDPOINTS = [
   {
@@ -46,15 +46,14 @@ const ENDPOINTS = [
 }`,
   },
   {
-    method: "POST",
-    path: "/api/v1/forecast",
-    desc: "Estimated daily pattern for the next 24 hours: the current reading scaled by fixed hourly, weekday and monthly multipliers, plus small random noise. Not a machine learning forecast, and its accuracy has not been tested. \"upper\" and \"lower\" are an illustrative range. \"confidence\" is not measured: it is a fixed number that falls from 92 to 72 over the 24 hours, kept only so existing clients keep working. Times are in IST.",
-    body: `{ "city": "Delhi" }`,
+    method: "GET",
+    path: "/api/v1/db/history",
+    desc: "Real hourly readings stored for one city. Query: city (for example Delhi) and days (1 to 12). Times are in UTC. City values before 24 December 2026 were calculated without stations far from the city median; since then they are the average of all valid stations.",
     response: `{
   "city": "Delhi",
-  "generated_at": "2026-01-01T13:30:00+05:30",
-  "forecast": [{ "hour": "13:00", "date_label": "01 Jan", "aqi": 187, "upper": 202, "lower": 172, "category": "Moderate", "confidence": 92 }, ...],
-  ...
+  "days": 1,
+  "readings": [{ "timestamp": "2026-12-12T10:06:02+00:00", "aqi": 266, "pm25": 181.7, "pm10": 294.4, ... }, ...],
+  "summary": { "avg_aqi": ..., "max_aqi": ..., "min_aqi": ..., "total_readings": ... }
 }`,
   },
 ];
@@ -113,7 +112,7 @@ export default function ApiPage() {
       let result;
       if (ep.path === "/health") result = await fetchHealth();
       else if (ep.path === "/api/v1/cities") result = await fetchCities();
-      else if (ep.path === "/api/v1/forecast") result = await fetchForecast("Delhi");
+      else if (ep.path === "/api/v1/db/history") result = await fetchDbHistory("Delhi", 1);
       else result = await predictAQI({ "PM2.5": 60, PM10: 90, NO: 12, NO2: 40, NOx: 52, NH3: 18, CO: 1.2, SO2: 20, O3: 45 });
       setTestResult({ ok: true, data: result });
     } catch (e) {
@@ -208,9 +207,9 @@ export default function ApiPage() {
       <section className="api-limits glass-strong">
         <div className="mono panel-title" style={{ marginBottom: 16 }}>RATE LIMITS & TERMS</div>
         <div className="api-limits-grid mono">
-          <div className="limit-item"><span className="limit-key">RATE LIMIT</span><span className="limit-val">100 req/min (free)</span></div>
+          <div className="limit-item"><span className="limit-key">RATE LIMIT</span><span className="limit-val">Per address: 30/min cities, 20/min history</span></div>
           <div className="limit-item"><span className="limit-key">AUTH</span><span className="limit-val">None required</span></div>
-          <div className="limit-item"><span className="limit-key">CORS</span><span className="limit-val">Open (*)</span></div>
+          <div className="limit-item"><span className="limit-key">CORS</span><span className="limit-val">This website only; servers and scripts can call it</span></div>
           <div className="limit-item"><span className="limit-key">FORMAT</span><span className="limit-val">JSON only</span></div>
           <div className="limit-item"><span className="limit-key">LICENSE</span><span className="limit-val">MIT</span></div>
           <div className="limit-item"><span className="limit-key">SLA</span><span className="limit-val">Best-effort (Render free tier)</span></div>

@@ -3,8 +3,9 @@ import SparkLine from "../components/SparkLine";
 import { aqiCategory } from "../utils/aqiCategory";
 import AnomalyBanner from "../components/AnomalyBanner";
 import ShareButton from "../components/ShareButton";
-import { detectAnomaly, fetchForecast } from "../utils/api";
-import { FORECAST_NOTE } from "../utils/forecastNote";
+import { detectAnomaly } from "../utils/api";
+import ReadingsChart from "../components/ReadingsChart";
+import { fetchLast24h, READINGS_NOTE, METHOD_NOTE } from "../utils/readings";
 import { useCityHistory } from "../utils/useCityHistory";
 import { formatAsOf } from "../utils/feed";
 
@@ -55,7 +56,7 @@ function CalendarHeatmap({ data }) {
 
 export default function DashboardPage({ cities, feed, initialCity }) {
   const [selectedCity, setSelectedCity] = useState(initialCity || cities[0]?.name || null);
-  const [forecast, setForecast]         = useState(null);   // { items, peak, low } from /forecast, or { error }
+  const [recent, setRecent]             = useState(null);   // { readings } of the last 24 hours, or { error }
   const [anomaly, setAnomaly]           = useState(null);
   const aqiHistoryRef = useRef({});   // { cityName: number[] } — rolling 12-reading buffer
   const dismissedRef  = useRef(null); // key of last dismissed anomaly — prevents re-flash
@@ -111,20 +112,16 @@ export default function DashboardPage({ cities, feed, initialCity }) {
   const { points: monthPoints } = useCityHistory(cityData?.name, 30);
   const trend = trendPoints.map(p => p.aqi);
 
-  // 24h estimated daily pattern from the API, anchored to the AQI shown (live or stored).
-  const baseAqi = cityData?.aqi ?? null;
-  const baseMode = cityData?.data_mode ?? null;
-  const baseAsOf = cityData?.as_of ?? null;
+  // Real stored readings of the last 24 hours.
   useEffect(() => {
-    if (!cityData || !baseAqi) { setForecast(null); return undefined; }
+    setRecent(null);
+    if (!cityData?.name) return undefined;
     let cancelled = false;
-    setForecast(null);
-    fetchForecast(cityData.name, baseAqi, { dataMode: baseMode, asOf: baseAsOf })
-      .then(d => { if (!cancelled) setForecast(d); })
-      .catch(e => { if (!cancelled) setForecast({ error: e.message }); });
+    fetchLast24h(cityData.name)
+      .then(readings => { if (!cancelled) setRecent({ readings }); })
+      .catch(e => { if (!cancelled) setRecent({ error: e.message }); });
     return () => { cancelled = true; };
-  }, [cityData?.name, baseAqi, baseMode, baseAsOf]);
-  const forecastValues = forecast?.forecast?.map(f => f.aqi) ?? [];
+  }, [cityData?.name]);
 
   const pollutants = cityData ? [
     ["PM2.5", cityData.pm25, "µg/m³"], ["PM10", cityData.pm10, "µg/m³"], ["NO2", cityData.no2, "µg/m³"],
@@ -236,25 +233,22 @@ export default function DashboardPage({ cities, feed, initialCity }) {
 
         <div className="dash-card glass-strong dash-forecast">
           <div className="panel-header">
-            <span className="mono panel-title">24H ESTIMATED DAILY PATTERN</span>
-            <span className="mono panel-meta">{snapshot ? "FROM STORED READING" : ""}</span>
+            <span className="mono panel-title">LAST 24 HOURS (STORED)</span>
+            <span className="mono panel-meta">INDIA TIME</span>
           </div>
-          {forecastValues.length >= 2 ? (
+          {recent?.readings?.length ? (
             <>
-              <TrendChart values={forecastValues} color="#FFB300" />
-              <div className="mono dash-forecast-badge">
-                PEAK: <span style={{ color: "#ef3a4d" }}>{forecast.peak.aqi}</span>
-                &nbsp;&nbsp;LOW: <span style={{ color: "#34d27a" }}>{forecast.low.aqi}</span>
-              </div>
-              <p className="fc-note">{FORECAST_NOTE}</p>
+              <ReadingsChart height={200} series={[{ name: cityData.name, color: "#FF6B00", readings: recent.readings }]} />
+              <p className="fc-note">{READINGS_NOTE}</p>
             </>
           ) : (
             <div className="mono feed-stored-note" style={{ padding: 16 }}>
-              {forecast?.error ?? (cityData ? "Loading…" : "This estimate needs a current or stored reading.")}
+              {recent?.error ?? (cityData && !recent ? "Loading…" : "No readings stored in the last 24 hours.")}
             </div>
           )}
         </div>
       </div>
+      <p className="fc-note dash-method-note">{METHOD_NOTE}</p>
     </div>
   );
 }

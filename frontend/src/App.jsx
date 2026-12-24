@@ -22,7 +22,7 @@ import AboutPage from "./pages/AboutPage";
 import AuthPage from "./pages/AuthPage";
 import ApiPage from "./pages/ApiPage";
 import NotFoundPage from "./pages/NotFoundPage";
-import ForecastPage from "./pages/ForecastPage";
+import Last24hPage from "./pages/Last24hPage";
 import AQITimeMachinePage from "./pages/AQITimeMachinePage";
 import WeatherAQIPage from "./pages/WeatherAQIPage";
 import ModelComparisonPage from "./pages/ModelComparisonPage";
@@ -91,10 +91,10 @@ class AppBoundary extends Component {
 
 // ── Main App ──────────────────────────────────────────────────────────────────
 
-const VALID_PAGES = ["map", "predict", "health", "forecast", "models", "cities", "compare", "alerts", "chat", "about", "login", "register", "api", "history", "weather", "cropburn"];
+const VALID_PAGES = ["map", "predict", "health", "last24h", "models", "cities", "compare", "alerts", "chat", "about", "login", "register", "api", "history", "weather", "cropburn"];
 
 // Boot-time routing: Vercel rewrites every path to index.html, so we read
-// window.location ourselves and map the pathname (/predict, /forecast, /chatbot,
+// window.location ourselves and map the pathname (/predict, /last-24-hours, /chatbot,
 // …) to the internal page key. A ?city= param is a shared deep link that always
 // opens the City Intelligence Dashboard pre-selected to that city. Unknown paths
 // resolve to null and fall back to the home map below.
@@ -251,7 +251,7 @@ function AppInner() {
       case "map":      return <HeroMapPage cities={cities} feed={feed} onCitySelect={c => setZoomCity(c)} setPage={navigateTo} zoomCity={zoomCity} isLoading={isLoading} isWaking={isWaking} wakeSeconds={wakeSeconds} loadError={loadError} onRetry={fetchCities} />;
       case "predict":  return <PredictorPage />;
       case "health":   return <HealthImpactPage cities={cities} />;
-      case "forecast": return <ForecastPage cities={cities} />;
+      case "last24h":  return <Last24hPage cities={cities} />;
       case "models":   return <ModelComparisonPage />;
       case "cities":   return <DashboardPage cities={cities} feed={feed} initialCity={citiesInitialCity} />;
       case "compare":  return <CityComparisonPage cities={cities} />;

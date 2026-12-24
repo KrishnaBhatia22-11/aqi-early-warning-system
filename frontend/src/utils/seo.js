@@ -10,7 +10,7 @@ export const PAGE_TO_PATH = {
   map:      "/",
   predict:  "/predict",
   health:   "/health",
-  forecast: "/forecast",
+  last24h:  "/last-24-hours",
   models:   "/models",
   cities:   "/cities",
   compare:  "/compare",
@@ -30,8 +30,11 @@ export const PATH_TO_PAGE = Object.fromEntries(
   Object.entries(PAGE_TO_PATH).map(([page, path]) => [path, page])
 );
 
+// The page's old address, so existing links keep working.
+PATH_TO_PAGE["/forecast"] = "last24h";
+
 // Resolve any incoming pathname to an internal page key (or null if unknown).
-// Trailing slashes are tolerated so /forecast and /forecast/ both resolve.
+// Trailing slashes are tolerated so /history and /history/ both resolve.
 export function pathToPage(pathname) {
   const clean = (pathname || "/").replace(/\/+$/, "") || "/";
   return PATH_TO_PAGE[clean] || null;
@@ -48,7 +51,7 @@ export const SEO = {
   map: {
     title: "AQI Early Warning System — Live Air Quality for 45 Indian Cities",
     description:
-      "Live, real-time Air Quality Index (AQI) for 45 Indian cities. Track PM2.5, PM10 and pollution on an interactive map with an estimated daily pattern — free and real-time.",
+      "Live, real-time Air Quality Index (AQI) for 45 Indian cities. Track PM2.5, PM10 and pollution on an interactive map, with the readings of the last 24 hours — free and real-time.",
   },
   predict: {
     title: "AQI Predictor — ML-Powered Air Quality Prediction | AQI Early Warning",
@@ -60,10 +63,10 @@ export const SEO = {
     description:
       "See how today's air quality affects your health. Personalised AQI risk, PM2.5 exposure and protective advice for 45 Indian cities — free to use.",
   },
-  forecast: {
-    title: "Estimated Daily AQI Pattern for Indian Cities | AQI Early Warning System",
+  last24h: {
+    title: "Last 24 Hours of AQI in Indian Cities | AQI Early Warning System",
     description:
-      "Estimated daily pattern of AQI for the next 24 hours in Indian cities, from the current reading and a typical day. Not a machine learning forecast.",
+      "Real CPCB air-quality readings of the last 24 hours for Indian cities, hour by hour, with a chart, a table and a CSV download.",
   },
   models: {
     title: "Model Intelligence — AQI Prediction ML Models | AQI Early Warning",
@@ -108,7 +111,7 @@ export const SEO = {
   api: {
     title: "Free Public Air Quality API for India | AQI Early Warning System",
     description:
-      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and estimated daily patterns for 45 cities — open and developer-friendly.",
+      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and stored hourly readings for 45 cities — open and developer-friendly.",
   },
   history: {
     title: "AQI Time Machine — Historical Air Quality Data | AQI Early Warning",

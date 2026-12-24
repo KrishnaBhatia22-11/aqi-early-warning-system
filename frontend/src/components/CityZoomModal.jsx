@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { aqiCategory, AQI_STANDARD_LABEL } from "../utils/aqiCategory";
 import CountUp from "./CountUp";
 import { useCityHistory } from "../utils/useCityHistory";
+import { METHOD_NOTE } from "../utils/readings";
 import { formatAsOf } from "../utils/feed";
 
 function ZpSparkline({ values, color }) {
@@ -287,6 +288,7 @@ export default function CityZoomModal({ city, onClose, onPredict, onViewReport, 
                   <span>{trend.length} days of stored data</span>
                   <span style={{ color: cat.color }}>PEAK {Math.max(...trend)}</span>
                 </div>
+                <p className="fc-note">{METHOD_NOTE}</p>
               </>
             ) : (
               <div className="mono zp-trend-meta"><span>No stored history for this city yet</span></div>

@@ -13,7 +13,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://aqi-early-warning-system.vercel.app/forecast</loc>
+    <loc>https://aqi-early-warning-system.vercel.app/last-24-hours</loc>
     <lastmod>2026-06-14</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>

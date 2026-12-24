@@ -4,6 +4,7 @@ import {
   Tooltip, ResponsiveContainer,
 } from "recharts";
 import { fetchDbHistory } from "../utils/api";
+import { METHOD_NOTE } from "../utils/readings";
 import { aqiCategory as aqiCategoryName, catColor } from "../utils/aqiCategory";
 
 // ── City Dropdown ─────────────────────────────────────────────────────────────
@@ -290,6 +291,7 @@ export default function AQITimeMachinePage() {
             </div>
 
             <HistoryLineChart readings={readings} />
+            <p className="fc-note">{METHOD_NOTE}</p>
 
             {summary && (
               <div className="tm-stats-grid">

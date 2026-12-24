@@ -26,7 +26,7 @@ export default function AboutPage() {
         <h1 className="display about-title">About This Project</h1>
         <p className="about-mission">
           Air quality data from the Central Pollution Control Board (CPCB, via data.gov.in), with
-          alerts, an estimated daily pattern and an open-source codebase. Built to make that data easier to read.
+          alerts, stored hourly readings and an open-source codebase. Built to make that data easier to read.
         </p>
       </section>
 
@@ -47,9 +47,9 @@ export default function AboutPage() {
             <div className="mono about-section-label">THE PROBLEM</div>
             <h2 className="about-section-title">India's air quality crisis is real</h2>
             <p>
-              India has 6 of the world's 10 most polluted cities. PM2.5 levels in Delhi regularly hit
-              10–20× WHO limits. Yet most people lack a reliable, free tool to check conditions,
-              understand pollutants, and get advance warnings before bad air days arrive.
+              Air pollution in Indian cities is often far above the World Health Organization's guideline.
+              Yet many people lack a simple, free tool to check conditions, understand pollutants, and
+              get an alert when the air in their city turns bad.
             </p>
           </div>
           <div className="glass-strong about-story-card">

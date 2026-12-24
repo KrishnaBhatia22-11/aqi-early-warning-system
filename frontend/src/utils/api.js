@@ -155,24 +155,3 @@ export async function fetchCropBurnStatus() {
   if (!res.ok) throw new Error("Crop burn status unavailable");
   return res.json();
 }
-
-export async function fetchForecast(city, baseAqi = null, base = {}) {
-  const body = { city };
-  if (baseAqi !== null && baseAqi > 0) {
-    body.base_aqi = baseAqi;
-    // Tell the server when the base value is a stored (non-live) reading.
-    if (base.dataMode) body.base_data_mode = base.dataMode;
-    if (base.asOf) body.base_as_of = base.asOf;
-  }
-  const res = await fetch(`${BASE}/api/v1/forecast`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    let detail = city + " forecast unavailable";
-    try { detail = (await res.json()).detail ?? detail; } catch {}
-    throw new Error(detail);
-  }
-  return res.json();
-}

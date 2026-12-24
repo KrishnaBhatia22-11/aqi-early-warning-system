@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { fetchForecast } from "../utils/api";
-import { FORECAST_NOTE } from "../utils/forecastNote";
+import ReadingsChart from "../components/ReadingsChart";
+import { fetchLast24h, READINGS_NOTE, METHOD_NOTE } from "../utils/readings";
 import { aqiCategory, catColor, AQI_BANDS, AQI_STANDARD_LABEL } from "../utils/aqiCategory";
 
 const BASE = "https://aqi-api-y2qs.onrender.com";
@@ -98,116 +98,6 @@ function CountUp({ value, decimals = 0, suffix = "" }) {
   return <>{decimals > 0 ? cur.toFixed(decimals) : Math.round(cur)}{suffix}</>;
 }
 
-function ForecastDualChart({ forecast1, forecast2, name1, name2 }) {
-  const W = 800, H = 220;
-  const PAD = { t: 20, r: 24, b: 38, l: 48 };
-  const pw = W - PAD.l - PAD.r, ph = H - PAD.t - PAD.b;
-
-  const all = [...forecast1, ...forecast2].map(d => d.aqi);
-  const lo  = Math.max(0, Math.min(...all) - 20);
-  const hi  = Math.max(...all) + 25;
-
-  const sx = i => PAD.l + (i / (forecast1.length - 1)) * pw;
-  const sy = v => PAD.t + ph - ((v - lo) / (hi - lo)) * ph;
-
-  function bezierPath(data) {
-    const pts = data.map((d, i) => [sx(i), sy(d.aqi)]);
-    if (pts.length < 2) return "";
-    let d = `M${pts[0][0]},${pts[0][1]}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const cx = (pts[i][0] + pts[i + 1][0]) / 2;
-      d += ` C${cx},${pts[i][1]} ${cx},${pts[i + 1][1]} ${pts[i + 1][0]},${pts[i + 1][1]}`;
-    }
-    return d;
-  }
-
-  // Y-axis ticks
-  const yTicks = [lo, Math.round(lo + (hi - lo) * 0.5), Math.round(hi)];
-  // X labels every 4 hours
-  const xLabels = forecast1
-    .map((d, i) => ({ d, i }))
-    .filter(({ i }) => i % 4 === 0);
-
-  // Find crossings
-  const crossings = [];
-  for (let i = 0; i < forecast1.length - 1; i++) {
-    const d1 = forecast1[i].aqi   - forecast2[i].aqi;
-    const d2 = forecast1[i+1].aqi - forecast2[i+1].aqi;
-    if (d1 !== 0 && Math.sign(d1) !== Math.sign(d2)) {
-      const t       = d1 / (d1 - d2);
-      const crossV  = forecast1[i].aqi + t * (forecast1[i+1].aqi - forecast1[i].aqi);
-      const rawLabel = forecast1[i].hour_label ?? `${forecast1[i].hour}:00`;
-      crossings.push({ x: sx(i + t), y: sy(crossV), label: rawLabel, d1 });
-    }
-  }
-
-  return (
-    <div className="cmp-chart-wrap">
-      <div className="cmp-chart-legend">
-        <span className="cmp-legend-item">
-          <span className="cmp-legend-line" style={{ background: "#FF6B00" }} />
-          {name1}
-        </span>
-        <span className="cmp-legend-item">
-          <span className="cmp-legend-line" style={{ background: "#38bdf8" }} />
-          {name2}
-        </span>
-      </div>
-
-      <svg viewBox={`0 0 ${W} ${H}`} className="cmp-fc-svg">
-        {/* Grid lines */}
-        {yTicks.map(y => (
-          <g key={y}>
-            <line
-              x1={PAD.l} y1={sy(y)} x2={W - PAD.r} y2={sy(y)}
-              stroke="rgba(255,255,255,0.06)" strokeWidth={1}
-            />
-            <text
-              x={PAD.l - 6} y={sy(y) + 4}
-              textAnchor="end" fill="rgba(255,255,255,0.3)"
-              fontSize={9} fontFamily="JetBrains Mono,monospace"
-            >
-              {y}
-            </text>
-          </g>
-        ))}
-
-        {/* X labels */}
-        {xLabels.map(({ d, i }) => {
-          const lbl = d.hour_label ? d.hour_label.replace(":00", "") : `${d.hour}h`;
-          return (
-            <text key={i} x={sx(i)} y={H - 6}
-              textAnchor="middle" fill="rgba(255,255,255,0.3)"
-              fontSize={9} fontFamily="JetBrains Mono,monospace"
-            >
-              {lbl}
-            </text>
-          );
-        })}
-
-        {/* City 2 line — cyan */}
-        <path d={bezierPath(forecast2)} fill="none" stroke="#38bdf8" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        {/* City 1 line — orange */}
-        <path d={bezierPath(forecast1)} fill="none" stroke="#FF6B00" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Crossing markers */}
-        {crossings.slice(0, 2).map((c, i) => (
-          <g key={i}>
-            <circle cx={c.x} cy={c.y} r={5} fill="#fff" stroke="#0a0a14" strokeWidth={2} />
-            <text
-              x={c.x} y={Math.max(PAD.t + 10, c.y - 10)}
-              textAnchor="middle" fill="rgba(255,255,255,0.45)"
-              fontSize={9} fontFamily="JetBrains Mono,monospace"
-            >
-              {c.d1 > 0 ? name2 : name1} lower at {c.label}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-}
-
 export default function CityComparisonPage({ cities = [] }) {
   const [city1, setCity1]   = useState("Delhi");
   const [city2, setCity2]   = useState("Mumbai");
@@ -243,15 +133,15 @@ export default function CityComparisonPage({ cities = [] }) {
       if (passedAqi1 != null && passedAqi2 != null) {
         url += `&aqi1=${passedAqi1}&aqi2=${passedAqi2}`;
       }
-      const [compare, fc1, fc2] = await Promise.all([
+      const [compare, recent1, recent2] = await Promise.all([
         fetch(url).then(r => { if (!r.ok) throw new Error("Compare API failed"); return r.json(); }),
-        fetchForecast(c1).catch(() => null),
-        fetchForecast(c2).catch(() => null),
+        fetchLast24h(c1).catch(() => []),
+        fetchLast24h(c2).catch(() => []),
       ]);
       setData({
         compare,
-        forecast1: fc1?.forecast ?? [],
-        forecast2: fc2?.forecast ?? [],
+        recent1,
+        recent2,
       });
     } catch (e) {
       setError(e.message || "Failed to compare cities");
@@ -388,7 +278,7 @@ export default function CityComparisonPage({ cities = [] }) {
         <span className="mono cmp-eyebrow">CITY COMPARISON</span>
         <h1 className="display cmp-title">How does your city stack up?</h1>
         <p className="cmp-subtitle">
-          Compare air quality, health impact and estimated daily pattern between any two Indian cities.
+          Compare air quality, health impact and the last 24 hours between any two Indian cities.
         </p>
       </div>
 
@@ -533,20 +423,18 @@ export default function CityComparisonPage({ cities = [] }) {
             </section>
           )}
 
-          {/* ── SECTION 4 — ESTIMATED DAILY PATTERN ────────────────────── */}
-          {data.forecast1.length > 0 && data.forecast2.length > 0 && (
+          {/* ── SECTION 4 — LAST 24 HOURS ────────────────────── */}
+          {(data.recent1.length > 0 || data.recent2.length > 0) && (
             <section className="cmp-forecast-section">
               <div className="cmp-sec-header">
-                <h2 className="cmp-sec-title">Next 24 Hours — Estimated Daily Pattern</h2>
-                <p className="fc-note">{FORECAST_NOTE}</p>
+                <h2 className="cmp-sec-title">Last 24 Hours</h2>
+                <p className="fc-note">{READINGS_NOTE} {METHOD_NOTE}</p>
               </div>
               <div className="glass-strong cmp-fc-card">
-                <ForecastDualChart
-                  forecast1={data.forecast1}
-                  forecast2={data.forecast2}
-                  name1={c1d?.name ?? city1}
-                  name2={c2d?.name ?? city2}
-                />
+                <ReadingsChart series={[
+                  { name: c1d?.name ?? city1, color: "#e85d04", readings: data.recent1 },
+                  { name: c2d?.name ?? city2, color: "#1c8fd0", readings: data.recent2 },
+                ]} />
               </div>
             </section>
           )}

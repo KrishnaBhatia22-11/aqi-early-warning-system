@@ -7,12 +7,13 @@ import CountUp from "../components/CountUp";
 import { aqiCategory } from "../utils/aqiCategory";
 import { fetchCropBurnStatus } from "../utils/api";
 import { useCityHistory } from "../utils/useCityHistory";
+import { METHOD_NOTE } from "../utils/readings";
 import { formatAsOf, formatAge, totalStations, isLive, isSnapshot } from "../utils/feed";
 
 const HERO_LINES = [
   "India breathes.",
   "Watch it live.",
-  "Predict what's next.",
+  "See how it changed.",
   "Protect your city.",
 ];
 
@@ -282,6 +283,7 @@ export default function HeroMapPage({ cities, feed, onCitySelect, setPage, zoomC
                 <FeaturedCard key={city.name} city={city} snapshot={city.data_mode === "snapshot"} />
               ))}
             </div>
+            {featured.length > 0 && <p className="fc-note">Lines: the last 7 days. {METHOD_NOTE}</p>}
           </div>
         </div>
       </section>
