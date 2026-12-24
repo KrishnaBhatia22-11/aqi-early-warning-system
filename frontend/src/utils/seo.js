@@ -43,12 +43,12 @@ export function pageToPath(page) {
 }
 
 // Per-page <title> + <meta name="description">. Honest, keyword-rich copy.
-// 37 cities are currently live, so we never overstate coverage.
+// 45 cities have CPCB station coverage (see README), so we never overstate coverage.
 export const SEO = {
   map: {
-    title: "AQI Early Warning System — Live Air Quality for 37 Indian Cities",
+    title: "AQI Early Warning System — Live Air Quality for 45 Indian Cities",
     description:
-      "Live, real-time Air Quality Index (AQI) for 37 Indian cities. Track PM2.5, PM10 and pollution on an interactive map with an estimated daily pattern — free and real-time.",
+      "Live, real-time Air Quality Index (AQI) for 45 Indian cities. Track PM2.5, PM10 and pollution on an interactive map with an estimated daily pattern — free and real-time.",
   },
   predict: {
     title: "AQI Predictor — ML-Powered Air Quality Prediction | AQI Early Warning",
@@ -58,7 +58,7 @@ export const SEO = {
   health: {
     title: "Air Quality Health Impact Calculator | AQI Early Warning System",
     description:
-      "See how today's air quality affects your health. Personalised AQI risk, PM2.5 exposure and protective advice for 37 Indian cities — free to use.",
+      "See how today's air quality affects your health. Personalised AQI risk, PM2.5 exposure and protective advice for 45 Indian cities — free to use.",
   },
   forecast: {
     title: "Estimated Daily AQI Pattern for Indian Cities | AQI Early Warning System",
@@ -73,22 +73,22 @@ export const SEO = {
   cities: {
     title: "City Air Quality Dashboard — Live AQI Analytics | AQI Early Warning",
     description:
-      "Detailed live air-quality dashboard for Indian cities. Track AQI, PM2.5, PM10, NO2 and trends with rich analytics for 37 cities — free and real-time.",
+      "Detailed live air-quality dashboard for Indian cities. Track AQI, PM2.5, PM10, NO2 and trends with rich analytics for 45 cities — free and real-time.",
   },
   compare: {
     title: "Compare Air Quality Across Indian Cities | AQI Early Warning System",
     description:
-      "Compare live AQI and PM2.5 pollution side by side across 37 Indian cities. Find the cleanest and most polluted cities in India — free and real-time.",
+      "Compare live AQI and PM2.5 pollution side by side across 45 Indian cities. Find the cleanest and most polluted cities in India — free and real-time.",
   },
   alerts: {
     title: "Air Quality Alerts — AQI Email Warnings | AQI Early Warning System",
     description:
-      "Get free email alerts when air quality in your city crosses a danger threshold. Set custom AQI warnings for any of 37 Indian cities — real-time monitoring.",
+      "Get free email alerts when air quality in your city crosses a danger threshold. Set custom AQI warnings for any of 45 Indian cities — real-time monitoring.",
   },
   chat: {
     title: "Air Quality AI Chatbot — Ask About AQI | AQI Early Warning System",
     description:
-      "Ask anything about air quality in India. Our AI chatbot explains AQI, PM2.5 health effects and live pollution data for 37 cities — free, instant answers.",
+      "Ask anything about air quality in India. Our AI chatbot explains AQI, PM2.5 health effects and live pollution data for 45 cities — free, instant answers.",
   },
   about: {
     title: "About — How the AQI Early Warning System Works | India Air Quality",
@@ -108,17 +108,17 @@ export const SEO = {
   api: {
     title: "Free Public Air Quality API for India | AQI Early Warning System",
     description:
-      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and estimated daily patterns for 37 cities — open and developer-friendly.",
+      "Free public REST API for real-time and historical Indian air-quality data. Access live AQI, PM2.5 and estimated daily patterns for 45 cities — open and developer-friendly.",
   },
   history: {
     title: "AQI Time Machine — Historical Air Quality Data | AQI Early Warning",
     description:
-      "Travel back through India's air-quality history. Explore historical AQI and PM2.5 trends for 37 cities with the AQI Time Machine — free and real-time.",
+      "Travel back through India's air-quality history. Explore historical AQI and PM2.5 trends for 45 cities with the AQI Time Machine — free and real-time.",
   },
   weather: {
     title: "Weather & Air Quality Correlation | AQI Early Warning System",
     description:
-      "See how weather drives air quality across India. Explore the link between temperature, wind, humidity and AQI for 37 cities — live data, free to use.",
+      "See how weather drives air quality across India. Explore the link between temperature, wind, humidity and AQI for 45 cities — live data, free to use.",
   },
   cropburn: {
     title: "Stubble Burning Early Warning — North India | AQI Early Warning System",

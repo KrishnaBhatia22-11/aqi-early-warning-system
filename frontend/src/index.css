@@ -1292,6 +1292,7 @@ body.a11y-mode .badge.hazardous::after    { content: " ☠"; font-weight: 700; m
 .city-pill { background: rgba(255,255,255,0.03); border: 1px solid var(--border-faint); color: var(--text-dim); font-family: inherit; font-size: 12px; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 160ms ease; }
 .city-pill:hover,.city-pill.active { background: rgba(255,107,0,0.1); border-color: var(--orange); color: var(--orange); }
 .dash-grid { max-width: 1400px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
 .dash-card { padding: 24px; }
 .dash-trend-meta { display: flex; justify-content: space-between; font-size: 10px; letter-spacing: 0.12em; color: var(--text-mute); margin-top: 8px; }
 .donut-row { display: flex; align-items: center; gap: 24px; margin-top: 16px; }

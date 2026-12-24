@@ -65,21 +65,22 @@ def _cat(aqi: float) -> str:
 
 
 def _recommendation(peak: float, trend: str) -> str:
+    """Advice based on an untested estimate, so it suggests rather than instructs."""
     if peak > 400:
-        return "Hazardous air quality expected. Stay indoors all day and seal windows."
+        return "Air quality could become severe. Consider staying indoors and keeping windows closed."
     if peak > 300:
         if trend == "RISING":
-            return "Severe pollution rising throughout the day. Avoid all outdoor exposure and wear an N95 mask."
-        return "Very poor air quality forecast. Avoid outdoor activities. N95 mask mandatory if going out."
+            return "Air quality could be very poor and may get worse later. Consider limiting time outdoors, and an N95 mask if you go out."
+        return "Air quality could be very poor. Consider limiting outdoor activity. Consider an N95 mask if you go out."
     if peak > 200:
         if trend == "RISING":
-            return "Air quality will worsen significantly. Limit outdoor activities to morning hours only."
-        return "Poor air quality expected. Sensitive groups should stay indoors and limit outdoor exertion."
+            return "Air quality could be poor and may get worse later. Consider planning outdoor activity for the hours with lower estimates."
+        return "Air quality could be poor. Sensitive groups may want to limit time and exertion outdoors."
     if peak > 100:
-        return "Moderate pollution forecast. Sensitive individuals should avoid prolonged outdoor activities."
+        return "Air quality could be moderate. Sensitive people may want to limit long outdoor activity."
     if peak > 50:
-        return "Satisfactory air quality ahead. Most activities are safe; sensitive groups should take brief breaks."
-    return "Clean air forecast for the next 24 hours. Enjoy outdoor activities freely."
+        return "Air quality looks satisfactory in this estimate. Sensitive people may want breaks during long outdoor activity."
+    return "Air quality looks good in this estimate for the next 24 hours."
 
 
 def _to_ist(iso: Optional[str]) -> Optional[str]:

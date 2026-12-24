@@ -538,7 +538,7 @@ export default function CityComparisonPage({ cities = [] }) {
             <section className="cmp-forecast-section">
               <div className="cmp-sec-header">
                 <h2 className="cmp-sec-title">Next 24 Hours — Estimated Daily Pattern</h2>
-                <p className="mono cmp-sec-sub">{FORECAST_NOTE}</p>
+                <p className="fc-note">{FORECAST_NOTE}</p>
               </div>
               <div className="glass-strong cmp-fc-card">
                 <ForecastDualChart

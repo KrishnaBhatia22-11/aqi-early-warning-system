@@ -5,19 +5,24 @@ const ENDPOINTS = [
   {
     method: "GET",
     path: "/health",
-    desc: "Check if the API is online and get model metadata.",
+    desc: "Check if the API is online.",
     response: `{ "status": "ok", "timestamp": "2026-01-01T00:00:00+00:00" }`,
   },
   {
     method: "GET",
-    path: "/cities",
-    desc: "Fetch live AQI readings for all 10 monitored Indian cities.",
-    response: `[{ "name": "Delhi", "aqi": 287, "category": "Poor", "pollutant": "PM2.5" }, ...]`,
+    path: "/api/v1/cities",
+    desc: "Fetch AQI readings for the 45 Indian cities with CPCB station coverage. Other listed cities have a null AQI. If the live feed is down, the latest stored readings are returned, and data_mode says so.",
+    response: `{
+  "success": true,
+  "data_mode": "live",
+  "cities": [{ "city": "Delhi", "aqi": 287, "category": "Poor", "dominant_pollutant": "PM2.5", ... }, ...],
+  ...
+}`,
   },
   {
     method: "POST",
-    path: "/predict",
-    desc: "Predict AQI given 9 pollutant readings. Returns AQI, category, and SHAP values.",
+    path: "/api/v1/predict",
+    desc: "Predict AQI given 9 pollutant readings, month, year and season (0 winter, 1 spring, 2 summer, 3 autumn). Returns AQI, category, and the top SHAP factors.",
     body: `{
   "PM2.5": 60.0,
   "PM10":  90.0,
@@ -27,12 +32,17 @@ const ENDPOINTS = [
   "NH3":   18.0,
   "CO":    1.2,
   "SO2":   20.0,
-  "O3":    45.0
+  "O3":    45.0,
+  "Month": 12,
+  "Year":  2026,
+  "Season_Code": 0
 }`,
     response: `{
-  "aqi": 187,
-  "category": "Moderate",
-  "shap_values": { "PM2.5": 42.1, "PM10": 18.3, ... }
+  "success": true,
+  "predicted_aqi": 111.6,
+  "aqi_category": "Moderate",
+  "top_factors": [{ "feature": "PM2.5", "value": 60.0, "impact": -24.42, "direction": "decreases AQI" }, ...],
+  ...
 }`,
   },
   {
@@ -55,34 +65,37 @@ const CODE_EXAMPLES = {
 BASE = "https://aqi-api-y2qs.onrender.com"
 
 # Predict AQI
-response = requests.post(f"{BASE}/predict", json={
+response = requests.post(f"{BASE}/api/v1/predict", json={
     "PM2.5": 60.0, "PM10": 90.0, "NO": 12.0,
     "NO2": 40.0, "NOx": 52.0, "NH3": 18.0,
-    "CO": 1.2, "SO2": 20.0, "O3": 45.0
+    "CO": 1.2, "SO2": 20.0, "O3": 45.0,
+    "Month": 12, "Year": 2026, "Season_Code": 0
 })
 print(response.json())
-# → { "aqi": 187, "category": "Moderate", ... }`,
+# → { "success": true, "predicted_aqi": 111.6, "aqi_category": "Moderate", ... }`,
 
   javascript: `const BASE = "https://aqi-api-y2qs.onrender.com";
 
-const res = await fetch(\`\${BASE}/predict\`, {
+const res = await fetch(\`\${BASE}/api/v1/predict\`, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
     "PM2.5": 60, "PM10": 90, "NO": 12,
     "NO2": 40, "NOx": 52, "NH3": 18,
-    "CO": 1.2, "SO2": 20, "O3": 45
+    "CO": 1.2, "SO2": 20, "O3": 45,
+    "Month": 12, "Year": 2026, "Season_Code": 0
   })
 });
 const data = await res.json();
-console.log(data.aqi); // 187`,
+console.log(data.predicted_aqi); // 111.6`,
 
-  curl: `curl -X POST https://aqi-api-y2qs.onrender.com/predict \\
+  curl: `curl -X POST https://aqi-api-y2qs.onrender.com/api/v1/predict \\
   -H "Content-Type: application/json" \\
   -d '{
     "PM2.5": 60, "PM10": 90, "NO": 12,
     "NO2": 40, "NOx": 52, "NH3": 18,
-    "CO": 1.2, "SO2": 20, "O3": 45
+    "CO": 1.2, "SO2": 20, "O3": 45,
+    "Month": 12, "Year": 2026, "Season_Code": 0
   }'`,
 };
 
@@ -99,7 +112,7 @@ export default function ApiPage() {
     try {
       let result;
       if (ep.path === "/health") result = await fetchHealth();
-      else if (ep.path === "/cities") result = await fetchCities();
+      else if (ep.path === "/api/v1/cities") result = await fetchCities();
       else if (ep.path === "/api/v1/forecast") result = await fetchForecast("Delhi");
       else result = await predictAQI({ "PM2.5": 60, PM10: 90, NO: 12, NO2: 40, NOx: 52, NH3: 18, CO: 1.2, SO2: 20, O3: 45 });
       setTestResult({ ok: true, data: result });
